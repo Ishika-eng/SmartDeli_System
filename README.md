@@ -43,7 +43,7 @@ Inside the band the route is optimal. Roads outside it are ignored, so the route
 
 ## Comparing algorithms
 
-- **Route Explorer** (`http://127.0.0.1:5173/#/routes`, or the 🗺️ Route Explorer button in the dashboard header) shows each routing algorithm on its own map for the same trip: its route, the nodes it explored, and its distance, travel time, nodes explored, compute time, road segments and how much longer it is than the shortest route. Pick a preset corridor or click a start and destination on any map; ⤢ Expand opens a larger map for one algorithm.
+- **Route Explorer** (`http://127.0.0.1:5173/#/routes`, or the 🗺️ Route Explorer button in the dashboard header) shows each routing algorithm on its own map for the same trip: its route, the nodes it explored, and its distance, travel time, nodes explored, compute time, road segments and how much slower it is than the fastest route. Pick a preset corridor or click a start and destination on any map; ⤢ Expand opens a larger map for one algorithm.
 - **Algorithm Race** compares the same metrics as cards, with notes on which algorithm wins for which kind of problem.
 - **Multi-Stop TSP** compares stop-sequencing algorithms (Greedy, 2-Opt, Held–Karp).
 - **Side-by-Side Benchmark** runs two full simulations with different batching, assignment and sequencing strategies.

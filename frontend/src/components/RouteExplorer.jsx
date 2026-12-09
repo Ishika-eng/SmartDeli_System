@@ -20,7 +20,7 @@ const OFF_NETWORK_M = 150;
 
 const ALGOS = [
   { key: 'dijkstra', name: "Dijkstra", color: '#0a84ff', kind: 'Weighted · optimal', complexity: 'O((V + E) log V)',
-    note: 'Expands the cheapest frontier node first in every direction. Always finds the shortest weighted path.' },
+    note: 'Expands the cheapest frontier node first in every direction. Always finds the fastest route (lowest total travel time).' },
   { key: 'astar', name: 'A*', color: '#34c759', kind: 'Heuristic · optimal', complexity: 'O(E + V log V)',
     note: 'Dijkstra plus a straight-line-distance estimate to the goal, so the search leans toward the destination.' },
   { key: 'bellman_ford', name: 'Bellman–Ford', color: '#ff9f0a', kind: 'Edge relaxation · optimal', complexity: 'O(V · E)',
@@ -128,7 +128,8 @@ function Metrics({ data, best }) {
   if (data.error || !data.path_coords?.length) {
     return <div className="rx-metrics rx-error">No route found{data.error ? `: ${data.error}` : ''}</div>;
   }
-  const over = best?.distance_m ? ((data.distance_m - best.distance_m) / best.distance_m) * 100 : null;
+  // Routes are optimised for travel time, so rank them by time rather than distance.
+  const over = best?.estimated_time_s ? ((data.estimated_time_s - best.estimated_time_s) / best.estimated_time_s) * 100 : null;
   return (
     <div className="rx-metrics">
       <div><span>Distance</span><b>{fmtKm(data.distance_m)}</b></div>
@@ -137,9 +138,9 @@ function Metrics({ data, best }) {
       <div><span>Compute</span><b>{data.time_ms != null ? `${data.time_ms.toFixed(1)} ms` : '—'}</b></div>
       <div><span>Road segments</span><b>{data.path_length ?? '—'}</b></div>
       <div>
-        <span>vs shortest</span>
+        <span>vs fastest</span>
         <b className={over == null ? '' : over < 0.5 ? 'rx-good' : over < 15 ? 'rx-warn' : 'rx-bad'}>
-          {over == null ? '—' : over < 0.5 ? 'Shortest' : `+${over.toFixed(1)}%`}
+          {over == null ? '—' : over < 0.5 ? 'Fastest' : `+${over.toFixed(1)}%`}
         </b>
       </div>
     </div>
@@ -235,8 +236,8 @@ export default function RouteExplorer({ onBack }) {
 
   const best = useMemo(() => {
     if (!results) return null;
-    const valid = ALGOS.map((a) => results[a.key]).filter((r) => r && !r.error && r.distance_m > 0);
-    return valid.length ? valid.reduce((m, r) => (r.distance_m < m.distance_m ? r : m)) : null;
+    const valid = ALGOS.map((a) => results[a.key]).filter((r) => r && !r.error && r.estimated_time_s > 0);
+    return valid.length ? valid.reduce((m, r) => (r.estimated_time_s < m.estimated_time_s ? r : m)) : null;
   }, [results]);
 
   const focusAlgo = ALGOS.find((a) => a.key === focused);
